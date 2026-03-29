@@ -1,0 +1,28 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# 依赖
+node_modules/
+__pycache__/
+*.pyc
+.env
+
+# 临时文件
+*.tmp
+*.log
+.cache/
+
+# 构建输出
+dist/
+build/
+*.egg-info/

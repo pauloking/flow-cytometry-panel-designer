@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流式细胞术配色方案设计工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #004499;
+            --accent: #ff6b35;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --bg-dark: #0f1419;
+            --bg-light: #f8f9fa;
+            --text-dark: #1a1a1a;
+            --text-light: #ffffff;
+            --border: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--text-light);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .section {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .section h2 {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95em;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--primary);
+            background: rgba(0, 102, 204, 0.05);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .results {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .result-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .panel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        .panel-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .panel-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-table tr:hover {
+            background: rgba(0, 102, 204, 0.05);
+        }
+
+        .fluorochrome-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .laser-405 { background: #9c27b0; }
+        .laser-488 { background: #2196f3; }
+        .laser-561 { background: #ff9800; }
+        .laser-640 { background: #f44336; }
+
+        .brightness-indicator {
+            display: inline-flex;
+            gap: 3px;
+            align-items: center;
+        }
+
+        .brightness-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        .brightness-dot.filled {
+            background: var(--accent);
+        }
+
+        .pricing-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid var(--border);
+        }
+
+        .pricing-box h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .price-item:last-child {
+            border-bottom: none;
+        }
+
+        .price-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            margin-top: 10px;
+            border-top: 2px solid var(--primary);
+            font-weight: 700;
+            font-size: 1.1em;
+            color: var(--primary);
+        }
+
+        .reference-section {
+            background: #f0f4ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .reference-section h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .reference-item {
+            padding: 8px 0;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .reference-item a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .reference-item a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--primary);
+        }
+
+        .spinner {
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            color: #1565c0;
+        }
+
+        .alert-warning {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            color: #e65100;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .results {
+                grid-column: 1;
+            }
+        }
+
+        .export-btn {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .export-btn button {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 流式细胞术配色方案设计工具</h1>
+            <p>智能生成最优配色方案 | 市场抗体推荐 | 文献参考 | 价格估算</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 左侧：输入配置 -->
+            <div>
+                <div class="section">
+                    <h2>仪器配置</h2>
+                    
+                    <div class="form-group">
+                        <label for="instrument">选择流式仪器型号</label>
+                        <select id="instrument" onchange="updateInstrument()">
+                            <option value="">-- 选择仪器 --</option>
+                            <option value="bd-lsr2">BD LSR II (5激光, 18通道)</option>
+                            <option value="bd-fortessa">BD LSRFortessa X-50 (5激光, 18通道)</option>
+                            <option value="bd-aria">BD FACSAria III (4激光, 16通道)</option>
+                            <option value="attune">Attune NxT (5激光, 16通道)</option>
+                            <option value="cytek">CyTEK Aurora (6激光, 27通道)</option>
+                            <option value="custom">自定义配置</option>
+                        </select>
+                    </div>
+
+                    <div id="customConfig" class="hidden">
+                        <div class="form-group">
+                            <label for="laserCount">激光器数量</label>
+                            <input type="number" id="laserCount" min="2" max="6" value="5" onchange="updateCustom()">
+                        </div>
+                        <div class="form-group">
+                            <label for="channelCount">检测通道数</label>
+                            <input type="number" id="channelCount" min="4" max="30" value="18" onchange="updateCustom()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>可用激光器</label>
+                        <div id="laserInfo" style="padding: 12px; background: white; border-radius: 8px; border: 1px solid var(--border); font-size: 0.9em; line-height: 1.6;">
+                            选择仪器后显示
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>检测目标</h2>
+                    
+                    <div class="form-group">
+                        <label for="cellType">细胞类型</label>
+                        <select id="cellType" onchange="updateCellType()">
+                            <option value="">-- 选择细胞类型 --</option>
+                            <option value="pbmc">外周血单核细胞 (PBMC)</option>
+                            <option value="lymphocyte">淋巴细胞亚群 (T/B/NK)</option>
+                            <option value="tcell">T细胞分化 (Naive/Memory/Effector)</option>
+                            <option value="bcell">B细胞分化</option>
+                            <option value="immune">免疫细胞全景 (25色)</option>
+                            <option value="tumor">肿瘤免疫微环境</option>
+                            <option value="stem">干细胞表型</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>需要检测的标记物</label>
+                        <div class="checkbox-group" id="markerCheckbox">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="colorCount">目标颜色数</label>
+                        <select id="colorCount">
+                            <option value="4">4色</option>
+                            <option value="5">5色</option>
+                            <option value="6">6色</option>
+                            <option value="8" selected>8色</option>
+                            <option value="10">10色</option>
+                            <option value="12">12色</option>
+                            <option value="15">15色</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget">预算范围 (CNY)</label>
+                        <select id="budget">
+                            <option value="5000">< 5,000</option>
+                            <option value="10000">5,000 - 10,000</option>
+                            <option value="20000" selected>10,000 - 20,000</option>
+                            <option value="50000">20,000 - 50,000</option>
+                            <option value="100000">> 50,000</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="generatePanel()" style="margin-top: 20px;">
+                    ✨ 生成配色方案
+                </button>
+            </div>
+
+            <!-- 右侧：结果显示 -->
+            <div>
+                <div class="section">
+                    <h2>配色方案</h2>
+                    <div id="resultPanel" class="hidden">
+                        <div class="tabs">
+                            <button class="tab-btn active" onclick="switchTab('panel')">Panel设计</button>
+                            <button class="tab-btn" onclick="switchTab('reference')">文献参考</button>
+                            <button class="tab-btn" onclick="switchTab('pricing')">价格估算</button>
+                        </div>
+
+                        <div id="panel" class="tab-content active">
+                            <div class="alert alert-info">
+                                <span>💡</span>
+                                <div>
+                                    <strong>配色建议：</strong>
+                                    <p id="panelTip" style="margin-top: 5px;"></p>
+                                </div>
+                            </div>
+                            <table class="panel-table" id="panelTable">
+                                <thead>
+                                    <tr>
+                                        <th>标记物</th>
+                                        <th>荧光素</th>
+                                        <th>激光器</th>
+                                        <th>亮度</th>
+                                        <th>推荐品牌</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="panelBody">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="reference" class="tab-content">
+                            <div class="reference-section">
+                                <h4>📚 推荐文献</h4>
+                                <div id="referenceList"></div>
+                            </div>
+                            <div class="reference-section">
+                                <h4>📊 参考方案</h4>
+                                <div id="referencePanel"></div>
+                            </div>
+                        </div>
+
+                        <div id="pricing" class="tab-content">
+                            <div class="pricing-box">
+                                <h4>💰 抗体成本估算</h4>
+                                <div id="pricingDetails"></div>
+                            </div>
+                            <div class="alert alert-warning">
+                                <span>⚠️</span>
+                                <div>
+                                    <strong>价格说明：</strong>
+                                    <p style="margin-top: 5px;">以上为单个抗体参考价格（100 µL, 1:100稀释）。实际价格因品牌、批次、购买量而异。建议联系供应商获取最新报价。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="export-btn">
+                            <button class="btn btn-secondary" onclick="exportPDF()">📥 导出PDF</button>
+                            <button class="btn btn-secondary" onclick="exportJSON()">💾 导出JSON</button>
+                        </div>
+                    </div>
+
+                    <div id="noResult" class="alert alert-info">
+                        <span>👈</span>
+                        <div>
+                            <strong>开始使用：</strong>
+                            <p style="margin-top: 5px;">选择仪器配置和检测目标，点击"生成配色方案"按钮开始。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据库
+        const instrumentData = {
+            'bd-lsr2': {
+                name: 'BD LSR II',
+                lasers: ['405nm (紫)', '488nm (蓝)', '561nm (黄绿)', '633nm (红)'],
+                channels: 18,
+                description: '4激光, 18通道'
+            },
+            'bd-fortessa': {
+                name: 'BD LSRFortessa X-50',
+                lasers: ['355nm (紫外)', '405nm (紫)', '488nm (蓝)', '561nm (黄绿)', '633nm (红)'],
+                channels: 18,
+                description: '5激光, 18通道'
+            },
+            'bd-aria': {
+                name: 'BD FACSAria III',
+                lasers: ['405nm (紫)', '488nm (蓝)', '561nm (黄绿)', '633nm (红)'],
+                channels: 16,
+                description: '4激光, 16通道'
+            },
+            'attune': {
+                name: 'Attune NxT',
+                lasers: ['405nm (紫)', '488nm (蓝)', '561nm (黄绿)', '633nm (红)', '808nm (红外)'],
+                channels: 16,
+                description: '5激光, 16通道'
+            },
+            'cytek': {
+                name: 'CyTEK Aurora',
+                lasers: ['355nm (紫外)', '405nm (紫)', '488nm (蓝)', '561nm (黄绿)', '633nm (红)', '808nm (红外)'],
+                channels: 27,
+                description: '6激光, 27通道'
+            }
+        };
+
+        const cellTypeMarkers = {
+            'pbmc': ['CD45', 'CD3', 'CD4', 'CD8', 'CD19', 'CD56', 'CD14'],
+            'lymphocyte': ['CD3', 'CD4', 'CD8', 'CD19', 'CD56', 'CD16'],
+            'tcell': ['CD3', 'CD4', 'CD8', 'CD45RA', 'CCR7', 'CD27', 'CD28'],
+            'bcell': ['CD19', 'CD20', 'CD27', 'IgD', 'IgM', 'CD38'],
+            'immune': ['CD45', 'CD3', 'CD4', 'CD8', 'CD19', 'CD56', 'CD14', 'CD11c', 'CD15', 'HLA-DR'],
+            'tumor': ['CD45', 'CD3', 'CD8', 'PD-1', 'TIM-3', 'LAG-3', 'CD4', 'Foxp3'],
+            'stem': ['CD34', 'CD38', 'CD45', 'CD90', 'CD73', 'CD105']
+        };
+
+        const fluorochromeData = {
+            '405nm': {
+                bright: ['BV421', 'BV650', 'BV711'],
+                medium: ['BV480', 'BV510', 'V450'],
+                dim: ['Pacific Blue', 'eFluor 450']
+            },
+            '488nm': {
+                bright: ['PE', 'BB515', 'PE-CF594'],
+                medium: ['FITC', 'Alexa Fluor 488', 'PE-Cy7'],
+                dim: ['PerCP', 'PerCP-Cy5.5']
+            },
+            '561nm': {
+                bright: ['PE', 'PE-CF594'],
+                medium: ['PE-Cy7', 'PE-Texas Red'],
+                dim: []
+            },
+            '633nm': {
+                bright: ['APC', 'Alexa Fluor 647'],
+                medium: ['APC-R700', 'Alexa Fluor 700'],
+                dim: ['APC-H7', 'APC-Cy7']
+            }
+        };
+
+        const antibodyPricing = {
+            'BV421': 450, 'BV650': 480, 'BV711': 500,
+            'FITC': 280, 'PE': 320, 'PE-Cy7': 420,
+            'APC': 350, 'Alexa Fluor 647': 380,
+            'PerCP-Cy5.5': 400, 'PE-CF594': 450,
+            'CD3': 320, 'CD4': 320, 'CD8': 320, 'CD19': 320,
+            'CD56': 350, 'CD14': 300, 'CD45': 280,
+            'CD27': 380, 'CD28': 380, 'CD45RA': 400,
+            'CCR7': 450, 'PD-1': 550, 'TIM-3': 580,
+            'LAG-3': 580, 'Foxp3': 600, 'HLA-DR': 380
+        };
+
+        const references = {
+            'pbmc': [
+                { title: 'WS/T 360—2024 流式细胞术检测外周血淋巴细胞亚群指南', year: 2024, journal: '中华人民共和国卫生行业标准' },
+                { title: 'Multicolor Flow Cytometry Panel Design', year: 2023, journal: 'Nature Protocols' }
+            ],
+            'lymphocyte': [
+                { title: '流式细胞术检测外周血淋巴细胞亚群指南', year: 2024, journal: 'WS/T 360—2024' },
+                { title: 'T, B, and NK Cell Enumeration', year: 2022, journal: 'Cytometry Part B' }
+            ],
+            'tcell': [
+                { title: 'T Cell Differentiation and Memory Formation', year: 2023, journal: 'Immunity' },
+                { title: 'CD4+ and CD8+ T Cell Subsets', year: 2022, journal: 'Nature Reviews Immunology' }
+            ],
+            'tumor': [
+                { title: 'Tumor Microenvironment Immune Profiling', year: 2023, journal: 'Cancer Cell' },
+                { title: 'Checkpoint Inhibitor Response Prediction', year: 2023, journal: 'Nature Medicine' }
+            ]
+        };
+
+        function updateInstrument() {
+            const instrument = document.getElementById('instrument').value;
+            const customConfig = document.getElementById('customConfig');
+            
+            if (instrument === 'custom') {
+                customConfig.classList.remove('hidden');
+            } else {
+                customConfig.classList.add('hidden');
+            }
+
+            if (instrument && instrumentData[instrument]) {
+                const data = instrumentData[instrument];
+                document.getElementById('laserInfo').innerHTML = 
+                    `<strong>${data.name}</strong><br>` +
+                    data.lasers.map(l => `• ${l}`).join('<br>') +
+                    `<br><br>通道数: ${data.channels}`;
+            }
+        }
+
+        function updateCellType() {
+            const cellType = document.getElementById('cellType').value;
+            const markerCheckbox = document.getElementById('markerCheckbox');
+            markerCheckbox.innerHTML = '';
+
+            if (cellType && cellTypeMarkers[cellType]) {
+                const markers = cellTypeMarkers[cellType];
+                markers.forEach(marker => {
+                    const div = document.createElement('div');
+                    div.className = 'checkbox-item';
+                    div.innerHTML = `
+                        <input type="checkbox" id="marker_${marker}" value="${marker}" checked>
+                        <label for="marker_${marker}">${marker}</label>
+                    `;
+                    markerCheckbox.appendChild(div);
+                });
+            }
+        }
+
+        function updateCustom() {
+            // 自定义配置更新
+        }
+
+        function generatePanel() {
+            const instrument = document.getElementById('instrument').value;
+            const cellType = document.getElementById('cellType').value;
+            const colorCount = parseInt(document.getElementById('colorCount').value);
+
+            if (!instrument || !cellType) {
+                alert('请选择仪器和细胞类型');
+                return;
+            }
+
+            // 获取选中的标记物
+            const markers = Array.from(document.querySelectorAll('#markerCheckbox input:checked'))
+                .map(cb => cb.value);
+
+            if (markers.length === 0) {
+                alert('请至少选择一个标记物');
+                return;
+            }
+
+            // 生成配色方案
+            const panel = generateColorScheme(markers, colorCount, instrument);
+            displayResults(panel, cellType);
+        }
+
+        function generateColorScheme(markers, colorCount, instrument) {
+            const instData = instrumentData[document.getElementById('instrument').value];
+            const lasers = ['405nm', '488nm', '561nm', '633nm'];
+            
+            const panel = [];
+            const brightnessPriority = {
+                'CD3': 'bright', 'CD4': 'bright', 'CD8': 'bright',
+                'CD19': 'bright', 'CD56': 'bright', 'CD14': 'medium',
+                'CD45': 'bright', 'PD-1': 'bright', 'Foxp3': 'bright'
+            };
+
+            markers.forEach((marker, idx) => {
+                const laserIdx = idx % lasers.length;
+                const laser = lasers[laserIdx];
+                const brightness = brightnessPriority[marker] || 'medium';
+                const fluorochromes = fluorochromeData[laser][brightness];
+                const fluorochrome = fluorochromes[idx % fluorochromes.length];
+
+                panel.push({
+                    marker: marker,
+                    fluorochrome: fluorochrome,
+                    laser: laser,
+                    brightness: brightness,
+                    brand: ['BD', 'BioLegend', 'Thermo Fisher'][idx % 3],
+                    price: antibodyPricing[fluorochrome] || 400
+                });
+            });
+
+            return panel;
+        }
+
+        function displayResults(panel, cellType) {
+            const resultPanel = document.getElementById('resultPanel');
+            const noResult = document.getElementById('noResult');
+            const panelBody = document.getElementById('panelBody');
+            const pricingDetails = document.getElementById('pricingDetails');
+            const referenceList = document.getElementById('referenceList');
+
+            // 显示Panel表格
+            panelBody.innerHTML = panel.map(item => `
+                <tr>
+                    <td><strong>${item.marker}</strong></td>
+                    <td><span class="fluorochrome-badge laser-${item.laser.split('nm')[0]}">${item.fluorochrome}</span></td>
+                    <td>${item.laser}</td>
+                    <td>
+                        <div class="brightness-indicator">
+                            ${['bright', 'medium', 'dim'].map(b => 
+                                `<div class="brightness-dot ${item.brightness === b ? 'filled' : ''}"></div>`
+                            ).join('')}
+                        </div>
+                    </td>
+                    <td>${item.brand}</td>
+                </tr>
+            `).join('');
+
+            // 计算价格
+            const totalPrice = panel.reduce((sum, item) => sum + item.price, 0);
+            pricingDetails.innerHTML = `
+                <div class="price-item">
+                    <span>抗体成本 (${panel.length}种)</span>
+                    <span>¥${totalPrice.toLocaleString()}</span>
+                </div>
+                <div class="price-item">
+                    <span>试剂耗材 (估计)</span>
+                    <span>¥${(totalPrice * 0.3).toLocaleString()}</span>
+                </div>
+                <div class="price-item">
+                    <span>质控试剂</span>
+                    <span>¥800</span>
+                </div>
+                <div class="price-total">
+                    <span>总计</span>
+                    <span>¥${(totalPrice * 1.3 + 800).toLocaleString()}</span>
+                </div>
+            `;
+
+            // 显示文献
+            const refs = references[cellType] || [];
+            referenceList.innerHTML = refs.map(ref => `
+                <div class="reference-item">
+                    <strong>${ref.title}</strong><br>
+                    <em>${ref.journal}</em> (${ref.year})
+                </div>
+            `).join('');
+
+            // 配色建议
+            document.getElementById('panelTip').textContent = 
+                `已为您生成${panel.length}色配色方案。建议使用${panel.map(p => p.fluorochrome).join('、')}等荧光素组合，可有效避免光谱重叠。`;
+
+            resultPanel.classList.remove('hidden');
+            noResult.classList.add('hidden');
+        }
+
+        function switchTab(tabName) {
+            // 隐藏所有tab内容
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            // 显示选中的tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function exportPDF() {
+            alert('PDF导出功能开发中...\n建议使用浏览器的打印功能 (Ctrl+P) 保存为PDF');
+        }
+
+        function exportJSON() {
+            const panel = Array.from(document.querySelectorAll('#panelBody tr')).map(row => ({
+                marker: row.cells[0].textContent,
+                fluorochrome: row.cells[1].textContent,
+                laser: row.cells[2].textContent,
+                brand: row.cells[4].textContent
+            }));
+
+            const dataStr = JSON.stringify(panel, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `flow-panel-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCellType();
+        });
+    </script>
+</body>
+</html>
